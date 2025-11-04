@@ -119,12 +119,12 @@
         </form>
 
         <div class="info-message">
-            <strong>Note:</strong> This is the admin login. End users should use the <a href="/index.html" style="color: #1565c0;">captive portal</a> for registration and payment.
+            <strong>Note:</strong> This is the admin login. End users should use the <a href="/ui/index.html" style="color: #1565c0;">captive portal</a> for registration and payment.
         </div>
     </div>
 
     <script>
-        const API_BASE = 'http://localhost:8000/api';
+        const API_BASE = '/api';
 
         // Redirect if already logged in
         const token = localStorage.getItem('admin_token');
@@ -193,9 +193,9 @@
 
         function redirectToDashboard(role) {
             if (role === 'super_admin') {
-                window.location.href = '/super-admin.html';
+                window.location.href = '/ui/super-admin.html';
             } else if (role === 'isp_admin') {
-                window.location.href = '/isp-dashboard.html';
+                window.location.href = '/ui/isp-dashboard.html';
             } else {
                 showError('Unknown role. Please contact support.');
             }

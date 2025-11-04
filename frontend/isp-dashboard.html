@@ -144,7 +144,10 @@
         <div id="customersTab" class="tab-content active">
             <div class="section">
                 <h2>Customer Management</h2>
-                <input type="text" class="search-box" id="customerSearch" placeholder="Search customers..." oninput="filterCustomers()">
+                <div style="display:flex;gap:0.75rem;align-items:center;margin-bottom:0.75rem;">
+                    <input type="text" class="search-box" id="customerSearch" placeholder="Search customers..." oninput="filterCustomers()">
+                    <a href="/ui/customers.html" class="btn-action btn-primary">Open Customers Manager</a>
+                </div>
                 <table id="customersTable">
                     <thead>
                         <tr>
@@ -174,6 +177,9 @@
         <div id="transactionsTab" class="tab-content">
             <div class="section">
                 <h2>Payment History</h2>
+                <div style="margin:0.5rem 0 1rem 0;">
+                    <a href="/ui/transactions.html" class="btn-action btn-primary">Open Transactions Page</a>
+                </div>
                 <table id="transactionsTable">
                     <thead>
                         <tr>
@@ -192,12 +198,12 @@
     </div>
 
     <script>
-        const API_BASE = 'http://localhost:8000/api';
+        const API_BASE = '/api';
         let token = localStorage.getItem('admin_token');
         let allCustomers = [];
 
         if (!token) {
-            window.location.href = '/login.html';
+            window.location.href = '/ui/admin-login.html';
         }
 
         async function apiCall(endpoint, options = {}) {
@@ -309,7 +315,7 @@
 
         function logout() {
             localStorage.removeItem('admin_token');
-            window.location.href = '/login.html';
+            window.location.href = '/ui/admin-login.html';
         }
 
         loadDashboard();
