@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MikroTik M-Pesa Hotspot SaaS - Multi-Tenant WiFi Billing Platform</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .hero {
+            background: white;
+            border-radius: 16px;
+            padding: 60px 40px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 40px;
+        }
+        .hero h1 {
+            font-size: 3rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+        .hero p {
+            font-size: 1.3rem;
+            color: var(--gray);
+            max-width: 700px;
+            margin: 0 auto 30px;
+        }
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+        .feature {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .feature:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+        .feature h3 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        .cta-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+        .stats {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+        .stat {
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 3rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-label {
+            color: var(--gray);
+            font-size: 1.1rem;
+            margin-top: 10px;
+        }
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2rem; }
+            .hero p { font-size: 1.1rem; }
+            .cta-buttons { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="hero fade-in">
+            <h1>🚀 MikroTik M-Pesa Hotspot SaaS</h1>
+            <p>Centralized multi-tenant WiFi billing platform with automated M-Pesa payments and MikroTik provisioning</p>
+            
+            <div class="cta-buttons">
+                <button class="btn" onclick="window.location.href='portal.html?tenant=1'">🌐 Customer Portal</button>
+                <button class="btn" onclick="window.location.href='http://localhost:8000/admin'">⚙️ Admin Dashboard</button>
+                <button class="btn" onclick="window.location.href='admin-dashboard.html'">📊 Analytics</button>
+                <button class="btn btn-secondary" onclick="window.location.href='http://localhost:8000/docs'">📚 API Docs</button>
+            </div>
+        </div>
+
+        <div class="stats fade-in">
+            <div class="stat">
+                <div class="stat-number" id="statsRevenue">KES 0</div>
+                <div class="stat-label">Total Revenue</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number" id="statsTenants">0</div>
+                <div class="stat-label">Active ISPs</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number" id="statsTransactions">0</div>
+                <div class="stat-label">Transactions</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number" id="statsSuccess">0%</div>
+                <div class="stat-label">Success Rate</div>
+            </div>
+        </div>
+
+        <div class="features">
+            <div class="feature fade-in">
+                <div class="feature-icon">💳</div>
+                <h3>M-Pesa Integration</h3>
+                <p>STK Push and C2B payment processing with real-time callbacks and automatic provisioning</p>
+            </div>
+            
+            <div class="feature fade-in">
+                <div class="feature-icon">🏢</div>
+                <h3>Multi-Tenant SaaS</h3>
+                <p>Manage multiple ISPs from one platform. Each ISP gets their own paybill routing</p>
+            </div>
+            
+            <div class="feature fade-in">  
+                <div class="feature-icon">🔧</div>
+                <h3>MikroTik Automation</h3>
+                <p>Automatic user provisioning on Hotspot and PPPoE with bandwidth limits and time constraints</p>
+            </div>
+            
+            <div class="feature fade-in">
+                <div class="feature-icon">📊</div>
+                <h3>Analytics Dashboard</h3>
+                <p>Real-time revenue tracking, transaction monitoring, and success rate analysis</p>
+            </div>
+            
+            <div class="feature fade-in">
+                <div class="feature-icon">🔐</div>
+                <h3>Secure & Reliable</h3>
+                <p>Rate limiting, IP allowlists, error handling, and comprehensive logging</p>
+            </div>
+            
+            <div class="feature fade-in">
+                <div class="feature-icon">⚡</div>
+                <h3>Instant Activation</h3>
+                <p>Zero manual intervention. Payment to internet access in seconds</p>
+            </div>
+        </div>
+
+        <div class="card fade-in">
+            <h2 style="text-align: center; margin-bottom: 30px;">🎯 Quick Links</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                <div>
+                    <h3>For Customers</h3>
+                    <ul style="list-style: none; padding: 0;">
+                        <li style="margin: 10px 0;">📱 <a href="portal.html?tenant=1">Buy Internet Package</a></li>
+                        <li style="margin: 10px 0;">💸 Pay via M-Pesa STK Push</li>
+                        <li style="margin: 10px 0;">✅ Get Instant Access</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>For ISP Administrators</h3>
+                    <ul style="list-style: none; padding: 0;">
+                        <li style="margin: 10px 0;">⚙️ <a href="http://localhost:8000/admin">Manage Tenants</a></li>
+                        <li style="margin: 10px 0;">📦 Configure Packages</li>
+                        <li style="margin: 10px 0;">👥 Manage Customers</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>For Platform Owner</h3>
+                    <ul style="list-style: none; padding: 0;">
+                        <li style="margin: 10px 0;">📊 <a href="admin-dashboard.html">View Analytics</a></li>
+                        <li style="margin: 10px 0;">💰 Track Revenue</li>
+                        <li style="margin: 10px 0;">📈 Monitor Performance</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>For Developers</h3>
+                    <ul style="list-style: none; padding: 0;">
+                        <li style="margin: 10px 0;">📚 <a href="http://localhost:8000/docs">API Documentation</a></li>
+                        <li style="margin: 10px 0;">🔌 Integration Guides</li>
+                        <li style="margin: 10px 0;">🧪 Test Endpoints</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="card fade-in text-center">
+            <h2>🚀 Get Started</h2>
+            <p style="margin: 20px 0; color: var(--gray);">Test the platform or onboard your first ISP</p>
+            <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                <button class="btn" onclick="testPayment()">🧪 Test Payment</button>
+                <button class="btn btn-success" onclick="window.location.href='http://localhost:8000/admin'">➕ Add ISP</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load platform statistics
+        async function loadStats() {
+            try {
+                // Get all tenants
+                const tenants = await fetch('http://localhost:8000/api/tenants').then(r => r.json());
+                document.getElementById('statsTenants').textContent = tenants.length;
+
+                // Get transactions for all tenants
+                let totalRevenue = 0;
+                let totalTransactions = 0;
+                let successfulTransactions = 0;
+
+                for (const tenant of tenants) {
+                    try {
+                        const transactions = await fetch(`http://localhost:8000/api/tenants/${tenant.id}/transactions`).then(r => r.json());
+                        totalTransactions += transactions.length;
+                        
+                        transactions.forEach(txn => {
+                            if (txn.status === 'processed') {
+                                totalRevenue += parseFloat(txn.amount);
+                                successfulTransactions++;
+                            }
+                        });
+                    } catch (e) {
+                        console.error(`Failed to load transactions for tenant ${tenant.id}`, e);
+                    }
+                }
+
+                document.getElementById('statsRevenue').textContent = `KES ${totalRevenue.toLocaleString()}`;
+                document.getElementById('statsTransactions').textContent = totalTransactions;
+                
+                const successRate = totalTransactions > 0 ? ((successfulTransactions / totalTransactions) * 100).toFixed(1) : 0;
+                document.getElementById('statsSuccess').textContent = `${successRate}%`;
+            } catch (error) {
+                console.error('Failed to load stats:', error);
+            }
+        }
+
+        // Test payment flow
+        function testPayment() {
+            const confirmed = confirm(
+                'This will simulate a test payment.\n\n' +
+                'Paybill: 5512238\n' +
+                'Account: testuser\n' +
+                'Amount: KES 100\n\n' +
+                'Continue?'
+            );
+            
+            if (confirmed) {
+                window.location.href = 'portal.html?tenant=1&test=true';
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStats();
+            // Refresh stats every 30 seconds
+            setInterval(loadStats, 30000);
+        });
+    </script>
+</body>
+</html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WiFi Hotspot Login</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .logo {
+            margin-bottom: 20px;
+        }
+        
+        .logo h1 {
+            color: #1a2a6c;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .logo p {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .login-form {
+            margin: 25px 0;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            border-color: #1a2a6c;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(26, 42, 108, 0.2);
+        }
+        
+        .btn {
+            background: linear-gradient(to right, #1a2a6c, #b21f1f);
+            color: white;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .packages {
+            margin: 30px 0;
+        }
+        
+        .packages h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+        
+        .package-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .package {
+            background: linear-gradient(to bottom right, #f8f9fa, #e9ecef);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 2px solid transparent;
+        }
+        
+        .package:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .package.selected {
+            border-color: #1a2a6c;
+            background: linear-gradient(to bottom right, #e3f2fd, #bbdefb);
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(26, 42, 108, 0.2);
+        }
+        
+        .package h3 {
+            color: #1a2a6c;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .package .price {
+            font-size: 24px;
+            font-weight: 700;
+            color: #b21f1f;
+            margin: 10px 0;
+        }
+        
+        .package .duration {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .payment-section {
+            display: none;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 25px;
+            text-align: left;
+        }
+        
+        .payment-section.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .payment-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .instructions {
+            background-color: #e3f2fd;
+            border-left: 4px solid #1a2a6c;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .instructions p {
+            margin: 5px 0;
+            color: #333;
+        }
+        
+        .footer {
+            margin-top: 25px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <h1>WiFi Hotspot</h1>
+            <p>Fast & Secure Internet Access</p>
+        </div>
+        
+        <div class="login-form">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" placeholder="Enter your username" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" placeholder="2547XXXXXXXX" required>
+            </div>
+            
+            <button class="btn" id="continue-btn">Continue</button>
+        </div>
+        
+        <div class="packages hidden" id="packages-section">
+            <h2>Select a Package</h2>
+            <div class="package-grid" id="packages-container">
+                <!-- Packages will be loaded here dynamically -->
+            </div>
+        </div>
+        
+        <div class="payment-section" id="payment-section">
+            <h3>Complete Payment</h3>
+            <div class="instructions">
+                <p>You have selected: <strong id="selected-package-name">Package Name</strong></p>
+                <p>Price: <strong id="selected-package-price">KSH 0</strong></p>
+                <p>Duration: <strong id="selected-package-duration">0 days</strong></p>
+            </div>
+            <p>To complete your purchase, you will receive an M-Pesa prompt on your phone.</p>
+            <p>Please enter your M-Pesa PIN when prompted.</p>
+            <button class="btn" id="pay-btn">Pay with M-Pesa</button>
+        </div>
+        
+        <div class="footer">
+            <p>By connecting, you agree to our Terms of Service</p>
+        </div>
+    </div>
+
+    <script>
+        // Sample packages data (in a real app, this would come from the backend)
+        const packages = [
+            { id: 1, name: "Basic Plan", price: 100, duration: 1, description: "1 Day Access" },
+            { id: 2, name: "Weekly Plan", price: 500, duration: 7, description: "7 Days Access" },
+            { id: 3, name: "Monthly Plan", price: 1500, duration: 30, description: "30 Days Access" },
+            { id: 4, name: "Premium Plan", price: 3000, duration: 30, description: "30 Days + Premium Speed" }
+        ];
+        
+        // DOM Elements
+        const usernameInput = document.getElementById('username');
+        const phoneInput = document.getElementById('phone');
+        const continueBtn = document.getElementById('continue-btn');
+        const packagesSection = document.getElementById('packages-section');
+        const packagesContainer = document.getElementById('packages-container');
+        const paymentSection = document.getElementById('payment-section');
+        const selectedPackageName = document.getElementById('selected-package-name');
+        const selectedPackagePrice = document.getElementById('selected-package-price');
+        const selectedPackageDuration = document.getElementById('selected-package-duration');
+        const payBtn = document.getElementById('pay-btn');
+        
+        // Selected package
+        let selectedPackage = null;
+        
+        // Continue button event
+        continueBtn.addEventListener('click', function() {
+            const username = usernameInput.value.trim();
+            const phone = phoneInput.value.trim();
+            
+            if (!username || !phone) {
+                alert('Please enter both username and phone number');
+                return;
+            }
+            
+            // In a real app, you would validate the user with the backend here
+            // For now, we'll just show the packages
+            showPackages();
+        });
+        
+        // Show packages section
+        function showPackages() {
+            // Hide login form
+            document.querySelector('.login-form').classList.add('hidden');
+            
+            // Show packages
+            packagesSection.classList.remove('hidden');
+            
+            // Render packages
+            renderPackages();
+        }
+        
+        // Render packages
+        function renderPackages() {
+            packagesContainer.innerHTML = '';
+            
+            packages.forEach(pkg => {
+                const packageElement = document.createElement('div');
+                packageElement.className = 'package';
+                packageElement.innerHTML = `
+                    <h3>${pkg.name}</h3>
+                    <div class="price">KSH ${pkg.price}</div>
+                    <div class="duration">${pkg.description}</div>
+                `;
+                
+                packageElement.addEventListener('click', function() {
+                    // Remove selected class from all packages
+                    document.querySelectorAll('.package').forEach(p => {
+                        p.classList.remove('selected');
+                    });
+                    
+                    // Add selected class to clicked package
+                    packageElement.classList.add('selected');
+                    
+                    // Set selected package
+                    selectedPackage = pkg;
+                    
+                    // Show payment section
+                    showPaymentSection();
+                });
+                
+                packagesContainer.appendChild(packageElement);
+            });
+        }
+        
+        // Show payment section
+        function showPaymentSection() {
+            if (!selectedPackage) return;
+            
+            // Update payment details
+            selectedPackageName.textContent = selectedPackage.name;
+            selectedPackagePrice.textContent = `KSH ${selectedPackage.price}`;
+            selectedPackageDuration.textContent = `${selectedPackage.duration} days`;
+            
+            // Show payment section
+            paymentSection.classList.add('active');
+        }
+        
+        // Pay button event
+        payBtn.addEventListener('click', function() {
+            if (!selectedPackage) {
+                alert('Please select a package');
+                return;
+            }
+            
+            const username = usernameInput.value.trim();
+            const phone = phoneInput.value.trim();
+            
+            // In a real app, this would initiate an M-Pesa STK Push
+            alert(`M-Pesa STK Push would be sent to ${phone} for KSH ${selectedPackage.price}. Please check your phone.`);
+            
+            // Simulate successful payment
+            setTimeout(function() {
+                alert('Payment successful! You will be connected to WiFi shortly.');
+                // In a real app, you would redirect to the MikroTik captive portal or handle authentication
+            }, 2000);
+        });
+        
+        // Initialize packages on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            renderPackages();
+        });
+    </script>
+</body>
+</html>

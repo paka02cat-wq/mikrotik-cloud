@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WiFi Hotspot Portal</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .alert {
+            padding: 12px 20px;
+            margin: 10px 0;
+            border-radius: 6px;
+            display: none;
+        }
+        .alert.show {
+            display: block;
+        }
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        .loading.show {
+            display: block;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .package-card {
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .package-card:hover {
+            border-color: #3498db;
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .package-card.selected {
+            border-color: #2ecc71;
+            background: #e8f8f5;
+        }
+        .step {
+            display: none;
+        }
+        .step.active {
+            display: block;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #ddd;
+            margin-bottom: 20px;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: #3498db;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header style="text-align: center; margin-bottom: 30px;">
+            <h1>🌐 WiFi Hotspot Portal</h1>
+            <p>Connect to fast, secure internet</p>
+        </header>
+
+        <div class="progress-bar">
+            <div class="progress-bar-fill" id="progressBar" style="width: 33%;"></div>
+        </div>
+
+        <div id="alertContainer"></div>
+        <div id="loadingSpinner" class="loading">
+            <div class="spinner"></div>
+            <p>Processing...</p>
+        </div>
+
+        <!-- Step 1: User Registration/Login -->
+        <div id="step1" class="step active">
+            <h2>Step 1: Enter Your Details</h2>
+            <form id="userForm">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number (M-Pesa)</label>
+                    <input type="tel" id="phone" placeholder="254712345678" required pattern="254[0-9]{9}">
+                    <small>Format: 254XXXXXXXXX</small>
+                </div>
+                <div class="form-group">
+                    <label for="username">Choose Username</label>
+                    <input type="text" id="username" required pattern="[a-zA-Z0-9_]{3,20}">
+                    <small>3-20 characters, letters, numbers and underscore only</small>
+                </div>
+                <button type="submit" class="btn">Continue to Packages</button>
+            </form>
+        </div>
+
+        <!-- Step 2: Package Selection -->
+        <div id="step2" class="step">
+            <h2>Step 2: Select Your Package</h2>
+            <div id="packagesContainer" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                <!-- Packages loaded dynamically -->
+            </div>
+            <div style="margin-top: 20px; text-align: center;">
+                <button id="backToStep1" class="btn" style="background: #95a5a6;">← Back</button>
+                <button id="continueToPayment" class="btn" disabled>Continue to Payment →</button>
+            </div>
+        </div>
+
+        <!-- Step 3: Payment -->
+        <div id="step3" class="step">
+            <h2>Step 3: Complete Payment</h2>
+            <div id="paymentSummary" style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                <!-- Payment details shown here -->
+            </div>
+            <button id="initiatePayment" class="btn">Pay with M-Pesa</button>
+            <button id="backToStep2" class="btn" style="background: #95a5a6; margin-left: 10px;">← Back</button>
+        </div>
+
+        <!-- Step 4: Success -->
+        <div id="step4" class="step">
+            <div style="text-align: center; padding: 40px;">
+                <h2 style="color: #2ecc71;">✓ Payment Successful!</h2>
+                <p>Your internet access has been activated.</p>
+                <p id="expiryInfo" style="margin-top: 20px; font-size: 18px; font-weight: bold;"></p>
+                <button class="btn" onclick="window.location.reload()">Get Another Package</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration - Update with your backend URL
+        const API_BASE = window.location.origin; // Assumes backend on same host
+        const TENANT_ID = new URLSearchParams(window.location.search).get('tenant') || '1'; // Get from URL or default
+
+        let currentStep = 1;
+        let selectedPackage = null;
+        let userData = {};
+
+        // Utility functions
+        function showAlert(message, type = 'info') {
+            const container = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type} show`;
+            alert.textContent = message;
+            container.innerHTML = '';
+            container.appendChild(alert);
+            setTimeout(() => alert.classList.remove('show'), 5000);
+        }
+
+        function showLoading(show = true) {
+            document.getElementById('loadingSpinner').classList.toggle('show', show);
+        }
+
+        function updateProgress() {
+            const progress = (currentStep / 4) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function showStep(step) {
+            document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+            document.getElementById(`step${step}`).classList.add('active');
+            currentStep = step;
+            updateProgress();
+            window.scrollTo(0, 0);
+        }
+
+        // API calls
+        async function apiCall(endpoint, method = 'GET', body = null) {
+            const options = {
+                method,
+                headers: {'Content-Type': 'application/json'}
+            };
+            if (body) options.body = JSON.stringify(body);
+            
+            const response = await fetch(`${API_BASE}${endpoint}`, options);
+            if (!response.ok) {
+                const error = await response.json().catch(() => ({detail: 'Unknown error'}));
+                throw new Error(error.detail || `HTTP ${response.status}`);
+            }
+            return response.json();
+        }
+
+        // Load packages from backend
+        async function loadPackages() {
+            try {
+                showLoading(true);
+                const packages = await apiCall(`/api/tenants/${TENANT_ID}/packages`);
+                const container = document.getElementById('packagesContainer');
+                container.innerHTML = '';
+                
+                if (packages.length === 0) {
+                    container.innerHTML = '<p>No packages available. Please contact support.</p>';
+                    return;
+                }
+                
+                packages.forEach(pkg => {
+                    const card = document.createElement('div');
+                    card.className = 'package-card';
+                    card.innerHTML = `
+                        <h3>${pkg.name}</h3>
+                        <div style="font-size: 24px; font-weight: bold; color: #e74c3c; margin: 10px 0;">
+                            KES ${pkg.price}
+                        </div>
+                        <div style="color: #7f8c8d;">${pkg.duration_days} Day${pkg.duration_days > 1 ? 's' : ''}</div>
+                        <small style="color: #95a5a6;">Profile: ${pkg.mikrotik_profile_name}</small>
+                    `;
+                    card.onclick = () => selectPackage(pkg, card);
+                    container.appendChild(card);
+                });
+                showLoading(false);
+            } catch (error) {
+                showLoading(false);
+                showAlert('Failed to load packages: ' + error.message, 'error');
+            }
+        }
+
+        function selectPackage(pkg, cardElement) {
+            document.querySelectorAll('.package-card').forEach(el => el.classList.remove('selected'));
+            cardElement.classList.add('selected');
+            selectedPackage = pkg;
+            document.getElementById('continueToPayment').disabled = false;
+        }
+
+        // Step 1: User form submission
+        document.getElementById('userForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            userData = {
+                name: document.getElementById('name').value,
+                phone: document.getElementById('phone').value,
+                username: document.getElementById('username').value
+            };
+            
+            try {
+                showLoading(true);
+                // Try to create customer (might already exist)
+                await apiCall(`/api/tenants/${TENANT_ID}/customers`, 'POST', {
+                    ...userData,
+                    current_package_id: null
+                }).catch(err => {
+                    // If 409 conflict (user exists), that's ok for now
+                    if (!err.message.includes('409')) throw err;
+                });
+                
+                showLoading(false);
+                showStep(2);
+                loadPackages();
+            } catch (error) {
+                showLoading(false);
+                showAlert('Error: ' + error.message, 'error');
+            }
+        });
+
+        // Step 2: Package selection buttons
+        document.getElementById('backToStep1').onclick = () => showStep(1);
+        document.getElementById('continueToPayment').onclick = () => {
+            if (!selectedPackage) {
+                showAlert('Please select a package', 'error');
+                return;
+            }
+            
+            // Show payment summary
+            document.getElementById('paymentSummary').innerHTML = `
+                <h3>Payment Summary</h3>
+                <p><strong>Name:</strong> ${userData.name}</p>
+                <p><strong>Username:</strong> ${userData.username}</p>
+                <p><strong>Phone:</strong> ${userData.phone}</p>
+                <hr>
+                <p><strong>Package:</strong> ${selectedPackage.name}</p>
+                <p><strong>Duration:</strong> ${selectedPackage.duration_days} days</p>
+                <p style="font-size: 24px; color: #e74c3c;"><strong>Amount:</strong> KES ${selectedPackage.price}</p>
+            `;
+            showStep(3);
+        };
+
+        // Step 3: Payment
+        document.getElementById('backToStep2').onclick = () => showStep(2);
+        document.getElementById('initiatePayment').onclick = async () => {
+            try {
+                showLoading(true);
+                showAlert('Initiating M-Pesa STK Push... Check your phone!', 'info');
+                
+                // Initiate real STK Push
+                const stkResponse = await apiCall('/api/mpesa/stk-push', 'POST', {
+                    tenant_id: parseInt(TENANT_ID),
+                    phone_number: userData.phone,
+                    amount: parseInt(selectedPackage.price),
+                    account_reference: userData.username,
+                    transaction_desc: `${selectedPackage.name} - WiFi Package`
+                });
+                
+                if (!stkResponse.success) {
+                    throw new Error(stkResponse.message || 'STK Push failed');
+                }
+                
+                const checkoutRequestId = stkResponse.checkout_request_id;
+                showAlert('Payment prompt sent! Enter your M-Pesa PIN on your phone.', 'info');
+                
+                // Poll for payment status
+                let attempts = 0;
+                const maxAttempts = 30; // 30 seconds (30 x 1s)
+                
+                const pollStatus = setInterval(async () => {
+                    attempts++;
+                    
+                    try {
+                        // Check transaction status in database
+                        const transactions = await apiCall(
+                            `/api/tenants/${TENANT_ID}/transactions?limit=1&username=${userData.username}`
+                        );
+                        
+                        if (transactions && transactions.length > 0) {
+                            const latestTxn = transactions[0];
+                            
+                            // Check if this is our transaction and it's completed
+                            if (latestTxn.trans_id.includes(checkoutRequestId) || 
+                                latestTxn.status === 'processed' || 
+                                latestTxn.status === 'completed') {
+                                
+                                clearInterval(pollStatus);
+                                showLoading(false);
+                                
+                                const expiryDate = new Date();
+                                expiryDate.setDate(expiryDate.getDate() + selectedPackage.duration_days);
+                                document.getElementById('expiryInfo').textContent = 
+                                    `Valid until: ${expiryDate.toLocaleDateString()}`;
+                                
+                                showAlert('Payment successful! Your internet access is now active.', 'success');
+                                showStep(4);
+                                return;
+                            }
+                            
+                            // Check if payment failed
+                            if (latestTxn.status === 'failed') {
+                                clearInterval(pollStatus);
+                                showLoading(false);
+                                showAlert('Payment was cancelled or failed. Please try again.', 'error');
+                                return;
+                            }
+                        }
+                        
+                        // Timeout after max attempts
+                        if (attempts >= maxAttempts) {
+                            clearInterval(pollStatus);
+                            showLoading(false);
+                            showAlert(
+                                'Payment verification timed out. If you completed payment, your access will be activated shortly.',
+                                'info'
+                            );
+                        }
+                        
+                    } catch (error) {
+                        console.error('Status check error:', error);
+                    }
+                }, 2000); // Check every 2 seconds
+                
+            } catch (error) {
+                showLoading(false);
+                showAlert('Failed to initiate payment: ' + error.message, 'error');
+            }
+        };
+
+        // Initialize
+        updateProgress();
+    </script>
+</body>
+</html>

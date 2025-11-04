@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block header %}<h2>Packages for {{ tenant.name }} (ID {{ tenant.id }})</h2>{% endblock %}
+{% block content %}
+<div class="grid">
+  <div class="card">
+    <h3>Create Package</h3>
+    <form method="post">
+      <label>Name<br/><input name="name" required /></label><br/>
+      <label>Price<br/><input name="price" type="number" step="0.01" required /></label><br/>
+      <label>Duration (days)<br/><input name="duration_days" type="number" required /></label><br/>
+      <label>MikroTik Profile Name<br/><input name="mikrotik_profile_name" required /></label><br/>
+      <button class="btn primary" type="submit">Add</button>
+    </form>
+  </div>
+  <div class="card">
+    <h3>Existing</h3>
+    <table>
+      <thead><tr><th>ID</th><th>Name</th><th>Price</th><th>Days</th><th>Profile</th></tr></thead>
+      <tbody>
+        {% for p in packages %}
+        <tr>
+          <td>{{ p.id }}</td>
+          <td>{{ p.name }}</td>
+          <td>{{ p.price }}</td>
+          <td>{{ p.duration_days }}</td>
+          <td>{{ p.mikrotik_profile_name }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

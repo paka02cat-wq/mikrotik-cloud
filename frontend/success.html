@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Successful - WiFi Hotspot</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>WiFi Hotspot</h1>
+    </header>
+    
+    <div class="container">
+        <div style="text-align: center; padding: 2rem;">
+            <h2 style="color: green;">Payment Successful!</h2>
+            <p>Your internet access has been activated.</p>
+            <p>You can now connect to the WiFi network.</p>
+            
+            <div style="margin: 2rem 0;">
+                <h3>Connection Details</h3>
+                <p>Network: <strong>WiFi-Hotspot</strong></p>
+                <p>Username: <span id="username">user123</span></p>
+                <p>Password: Your selected package password</p>
+            </div>
+            
+            <button class="btn" onclick="window.location.href='index.html'">Back to Home</button>
+        </div>
+    </div>
+
+    <script>
+        // Get username from URL parameters or localStorage
+        const urlParams = new URLSearchParams(window.location.search);
+        const username = urlParams.get('username') || 'user123';
+        document.getElementById('username').textContent = username;
+    </script>
+</body>
+</html>

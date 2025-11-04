@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ISP Dashboard - MikroTik M-Pesa SaaS</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .kpi-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .kpi-card h3 {
+            font-size: 0.9rem;
+            margin: 0 0 0.5rem 0;
+            opacity: 0.9;
+        }
+        .kpi-card .value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0;
+        }
+        .section {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            text-align: left;
+            padding: 0.75rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        th {
+            background: #f5f5f5;
+            font-weight: 600;
+        }
+        .btn-action {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-right: 0.5rem;
+        }
+        .btn-primary {
+            background: #f093fb;
+            color: white;
+        }
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+        .search-box {
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            width: 300px;
+            margin-bottom: 1rem;
+        }
+        .nav-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        .nav-tab {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 1rem;
+            color: #666;
+            border-bottom: 3px solid transparent;
+        }
+        .nav-tab.active {
+            color: #f093fb;
+            border-bottom-color: #f093fb;
+            font-weight: 600;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <div>
+                <h1 id="ispName">ISP Dashboard</h1>
+                <p style="color: #666; margin: 0;" id="ispInfo"></p>
+            </div>
+            <div>
+                <span id="adminUsername"></span>
+                <button class="btn-action btn-danger" onclick="logout()">Logout</button>
+            </div>
+        </header>
+
+        <!-- Local KPIs -->
+        <div class="dashboard-grid">
+            <div class="kpi-card">
+                <h3>Monthly Revenue</h3>
+                <p class="value" id="monthlyRevenue">Ksh 0</p>
+            </div>
+            <div class="kpi-card">
+                <h3>Active Customers</h3>
+                <p class="value" id="activeCustomers">0</p>
+            </div>
+            <div class="kpi-card">
+                <h3>Total Customers</h3>
+                <p class="value" id="totalCustomers">0</p>
+            </div>
+            <div class="kpi-card">
+                <h3>Success Rate</h3>
+                <p class="value" id="successRate">0%</p>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('customers')">Customers</button>
+            <button class="nav-tab" onclick="showTab('packages')">Packages</button>
+            <button class="nav-tab" onclick="showTab('transactions')">Transactions</button>
+        </div>
+
+        <!-- Customers Tab -->
+        <div id="customersTab" class="tab-content active">
+            <div class="section">
+                <h2>Customer Management</h2>
+                <input type="text" class="search-box" id="customerSearch" placeholder="Search customers..." oninput="filterCustomers()">
+                <table id="customersTable">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Name</th>
+                            <th>Phone</th>
+                            <th>Current Package</th>
+                            <th>Expiry Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Packages Tab -->
+        <div id="packagesTab" class="tab-content">
+            <div class="section">
+                <h2>Package Management</h2>
+                <p style="color: #666; margin-bottom: 1rem;">Use the existing Packages page for CRUD operations.</p>
+<a href="/ui/packages.html" class="btn-action btn-primary">Go to Packages Manager</a>
+            </div>
+        </div>
+
+        <!-- Transactions Tab -->
+        <div id="transactionsTab" class="tab-content">
+            <div class="section">
+                <h2>Payment History</h2>
+                <table id="transactionsTable">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Trans ID</th>
+                            <th>Amount</th>
+                            <th>MSISDN</th>
+                            <th>Status</th>
+                            <th>MikroTik Status</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api';
+        let token = localStorage.getItem('admin_token');
+        let allCustomers = [];
+
+        if (!token) {
+            window.location.href = '/login.html';
+        }
+
+        async function apiCall(endpoint, options = {}) {
+            const headers = {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+                ...options.headers
+            };
+            const response = await fetch(`${API_BASE}${endpoint}`, { ...options, headers });
+            if (response.status === 401) {
+                localStorage.removeItem('admin_token');
+                window.location.href = '/login.html';
+            }
+            return response;
+        }
+
+        async function loadDashboard() {
+            // Load tenant info
+            const infoResp = await apiCall('/isp/info');
+            if (infoResp.ok) {
+                const info = await infoResp.json();
+                document.getElementById('ispName').textContent = info.name;
+                document.getElementById('ispInfo').textContent = `ShortCode: ${info.mpesa_shortcode} | Status: ${info.status}`;
+            }
+
+            // Load analytics
+            const analyticsResp = await apiCall('/isp/analytics');
+            if (analyticsResp.ok) {
+                const data = await analyticsResp.json();
+                document.getElementById('monthlyRevenue').textContent = `Ksh ${data.monthly_revenue.toLocaleString()}`;
+                document.getElementById('activeCustomers').textContent = data.active_customers;
+                document.getElementById('totalCustomers').textContent = data.total_customers;
+                document.getElementById('successRate').textContent = `${data.payment_success_rate}%`;
+            }
+
+            // Load customers
+            const customersResp = await apiCall('/isp/customers');
+            if (customersResp.ok) {
+                allCustomers = await customersResp.json();
+                renderCustomers(allCustomers);
+            }
+
+            // Load transactions
+            const txnsResp = await apiCall('/isp/transactions?limit=50');
+            if (txnsResp.ok) {
+                const txns = await txnsResp.json();
+                renderTransactions(txns);
+            }
+
+            // Load user info
+            const meResp = await apiCall('/auth/me');
+            if (meResp.ok) {
+                const user = await meResp.json();
+                document.getElementById('adminUsername').textContent = user.username;
+            }
+        }
+
+        function renderCustomers(customers) {
+            const tbody = document.querySelector('#customersTable tbody');
+            tbody.innerHTML = customers.map(c => {
+                const expiry = c.service_expiry_date ? new Date(c.service_expiry_date) : null;
+                const isActive = expiry && expiry > new Date();
+                return `
+                    <tr>
+                        <td>${c.username}</td>
+                        <td>${c.name}</td>
+                        <td>${c.phone}</td>
+                        <td>${c.current_package_id || 'None'}</td>
+                        <td>${expiry ? expiry.toLocaleString() : 'N/A'}</td>
+                        <td><span class="status-badge ${isActive ? 'status-active' : 'status-suspended'}">${isActive ? 'Active' : 'Expired'}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderTransactions(txns) {
+            const tbody = document.querySelector('#transactionsTable tbody');
+            tbody.innerHTML = txns.map(txn => `
+                <tr>
+                    <td>${new Date(txn.created_at).toLocaleString()}</td>
+                    <td>${txn.trans_id}</td>
+                    <td>Ksh ${txn.amount}</td>
+                    <td>${txn.msisdn}</td>
+                    <td><span class="status-badge status-${txn.status === 'success' ? 'active' : 'suspended'}">${txn.status}</span></td>
+                    <td>${txn.mikrotik_update_status || 'N/A'}</td>
+                </tr>
+            `).join('');
+        }
+
+        function filterCustomers() {
+            const search = document.getElementById('customerSearch').value.toLowerCase();
+            const filtered = allCustomers.filter(c =>
+                c.name.toLowerCase().includes(search) ||
+                c.phone.toLowerCase().includes(search) ||
+                c.username.toLowerCase().includes(search)
+            );
+            renderCustomers(filtered);
+        }
+
+        function showTab(tabName) {
+            // Update tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Update content
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(`${tabName}Tab`).classList.add('active');
+        }
+
+        function logout() {
+            localStorage.removeItem('admin_token');
+            window.location.href = '/login.html';
+        }
+
+        loadDashboard();
+        setInterval(loadDashboard, 30000); // Refresh every 30s
+    </script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Packages Manager - ISP</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-group { margin-bottom: 1rem; }
+    input, select { width: 100%; padding: 0.7rem; border: 1px solid #e5e7eb; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+      <h1>Packages Manager</h1>
+      <div>
+        <a class="btn btn-primary" href="/ui/isp-dashboard.html">← Back to Dashboard</a>
+      </div>
+    </header>
+
+    <section class="card" style="margin-bottom:1.5rem;">
+      <h2 style="margin-top:0;">Create Package</h2>
+      <form id="createForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Name</label>
+            <input name="name" required />
+          </div>
+          <div class="form-group">
+            <label>Price (KES)</label>
+            <input name="price" type="number" min="1" step="1" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Duration (days)</label>
+            <input name="duration_days" type="number" min="1" step="1" required />
+          </div>
+          <div class="form-group">
+            <label>MikroTik Profile Name</label>
+            <input name="mikrotik_profile_name" required />
+          </div>
+        </div>
+        <button class="btn btn-success" type="submit">Create</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="margin:0;">Your Packages</h2>
+        <button class="btn" onclick="loadPackages()">Refresh</button>
+      </div>
+      <table class="table" id="pkgTable" style="margin-top:1rem;">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Price</th>
+            <th>Duration</th>
+            <th>Profile</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    const API_BASE = '/api';
+    const token = localStorage.getItem('admin_token');
+
+    if (!token) window.location.href = '/ui/admin-login.html';
+
+    async function apiCall(endpoint, options = {}) {
+      const headers = { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json', ...(options.headers||{}) };
+      const res = await fetch(`${API_BASE}${endpoint}`, { ...options, headers });
+      if (res.status === 401) {
+        localStorage.removeItem('admin_token');
+        window.location.href = '/ui/admin-login.html';
+      }
+      return res;
+    }
+
+    let tenantId = null;
+
+    async function resolveTenantId() {
+      // Use /api/isp/info which is tenant-scoped
+      const res = await apiCall('/isp/info');
+      if (!res.ok) return null;
+      const info = await res.json();
+      return info.id;
+    }
+
+    async function loadPackages() {
+      if (!tenantId) tenantId = await resolveTenantId();
+      if (!tenantId) return alert('Failed to resolve tenant');
+
+      const res = await apiCall(`/tenants/${tenantId}/packages`);
+      if (!res.ok) return alert('Failed to load packages');
+      const items = await res.json();
+      const tbody = document.querySelector('#pkgTable tbody');
+      tbody.innerHTML = items.map(p => `
+        <tr>
+          <td>${p.id}</td>
+          <td>${p.name}</td>
+          <td>Ksh ${p.price}</td>
+          <td>${p.duration_days}d</td>
+          <td>${p.mikrotik_profile_name}</td>
+          <td><button class=\"btn btn-danger\" onclick=\"delPkg(${p.id})\">Delete</button></td>
+        </tr>
+      `).join('');
+    }
+
+    async function delPkg(id) {
+      if (!tenantId) tenantId = await resolveTenantId();
+      if (!confirm('Delete this package?')) return;
+      const res = await apiCall(`/tenants/${tenantId}/packages/${id}`, { method: 'DELETE' });
+      if (res.ok) loadPackages(); else alert('Delete failed');
+    }
+
+    document.getElementById('createForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!tenantId) tenantId = await resolveTenantId();
+      const fd = new FormData(e.target);
+      const payload = {
+        name: fd.get('name'),
+        price: Number(fd.get('price')),
+        duration_days: Number(fd.get('duration_days')),
+        mikrotik_profile_name: fd.get('mikrotik_profile_name'),
+      };
+      const res = await apiCall(`/tenants/${tenantId}/packages`, { method: 'POST', body: JSON.stringify(payload) });
+      if (res.ok) {
+        e.target.reset();
+        loadPackages();
+      } else {
+        const err = await res.json().catch(()=>({}));
+        alert('Create failed: ' + (err.detail || res.status));
+      }
+    });
+
+    loadPackages();
+  </script>
+</body>
+</html>

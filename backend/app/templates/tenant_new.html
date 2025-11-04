@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block header %}<h2>New Tenant</h2>{% endblock %}
+{% block content %}
+<form method="post" action="/admin/tenants/new">
+  <div class="grid">
+    <div class="card">
+      <label>Name<br/><input name="name" required /></label><br/>
+      <label>M-Pesa ShortCode<br/><input name="mpesa_shortcode" required /></label><br/>
+    </div>
+    <div class="card">
+      <label>MikroTik IP/Host<br/><input name="mikrotik_ip" required /></label><br/>
+      <label>API User<br/><input name="mikrotik_api_user" required /></label><br/>
+      <label>API Pass<br/><input type="password" name="mikrotik_api_pass" required /></label><br/>
+      <label>Access Model
+        <select name="access_model">
+          <option value="hotspot">hotspot</option>
+          <option value="pppoe">pppoe</option>
+          <option value="both">both</option>
+        </select>
+      </label><br/>
+      <label>Port<br/><input name="mikrotik_port" type="number" value="8728" /></label>
+      <label>Use SSL
+        <select name="mikrotik_use_ssl">
+          <option value="False">False</option>
+          <option value="True">True</option>
+        </select>
+      </label>
+    </div>
+  </div>
+  <br/>
+  <button class="btn primary" type="submit">Create</button>
+</form>
+{% endblock %}

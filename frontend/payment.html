@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment - WiFi Hotspot</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>WiFi Hotspot Payment</h1>
+    </header>
+    
+    <div class="container">
+        <div class="payment-form">
+            <h2>Complete Your Payment</h2>
+            <p>Selected Package: <span id="package-name">Basic Plan</span></p>
+            <p>Price: <span id="package-price">KES 100</span></p>
+            
+            <form id="payment-form">
+                <div class="form-group">
+                    <label for="phone">M-Pesa Phone Number</label>
+                    <input type="tel" id="phone" name="phone" placeholder="2547XXXXXXXX" required>
+                </div>
+                
+                <button type="submit" class="btn">Pay with M-Pesa</button>
+            </form>
+            
+            <div id="payment-status" style="margin-top: 20px;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Get package details from URL parameters or localStorage
+        const urlParams = new URLSearchParams(window.location.search);
+        const packageName = urlParams.get('package') || 'Basic Plan';
+        const packagePrice = urlParams.get('price') || 'KES 100';
+        
+        // Display package details
+        document.getElementById('package-name').textContent = packageName;
+        document.getElementById('package-price').textContent = packagePrice;
+        
+        // Handle form submission
+        document.getElementById('payment-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const phone = document.getElementById('phone').value;
+            const statusDiv = document.getElementById('payment-status');
+            
+            // In a real implementation, this would call your backend API
+            // to initiate an M-Pesa STK Push
+            statusDiv.innerHTML = '<p>Processing payment... Please check your phone for the M-Pesa prompt.</p>';
+            
+            // Simulate API call
+            setTimeout(function() {
+                statusDiv.innerHTML = '<p style="color: green;">Payment successful! You will be redirected shortly.</p>';
+                
+                // In a real implementation, you would redirect to MikroTik or show success page
+                // window.location.href = 'success.html';
+            }, 3000);
+        });
+    </script>
+</body>
+</html>

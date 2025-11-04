@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block header %}<h2>Customers for {{ tenant.name }} (ID {{ tenant.id }})</h2>{% endblock %}
+{% block content %}
+<div class="grid">
+  <div class="card">
+    <h3>Create Customer</h3>
+    <form method="post">
+      <label>Name<br/><input name="name" required /></label><br/>
+      <label>Phone<br/><input name="phone" required /></label><br/>
+      <label>Username (BillRefNumber)<br/><input name="username" required /></label><br/>
+      <button class="btn primary" type="submit">Add</button>
+    </form>
+  </div>
+  <div class="card">
+    <h3>Existing</h3>
+    <table>
+      <thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Username</th></tr></thead>
+      <tbody>
+        {% for c in customers %}
+        <tr>
+          <td>{{ c.id }}</td>
+          <td>{{ c.name }}</td>
+          <td>{{ c.phone }}</td>
+          <td>{{ c.username }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - WiFi Hotspot</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>WiFi Hotspot Login</h1>
+    </header>
+    
+    <div class="container">
+        <div style="max-width: 400px; margin: 2rem auto; padding: 2rem; border: 1px solid #ddd; border-radius: 8px;">
+            <h2 style="text-align: center;">Connect to WiFi</h2>
+            
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                
+                <button type="submit" class="btn" style="width: 100%;">Login</button>
+            </form>
+            
+            <div style="text-align: center; margin-top: 1rem;">
+                <p>Don't have an account? <a href="index.html">Sign up</a></p>
+                <p>Forgot password? <a href="#">Reset</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            // In a real implementation, this would call your backend API
+            // to authenticate the user
+            console.log('Login attempt:', username, password);
+            
+            // Simulate authentication
+            if (username && password) {
+                alert('Login successful! Redirecting to package selection...');
+                // In a real implementation, you would redirect to the next step
+                window.location.href = 'packages.html';
+            } else {
+                alert('Please enter both username and password');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+{
+  "family": "mt-mpesa-backend",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "executionRoleArn": "arn:aws:iam::<ACCOUNT_ID>:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::<ACCOUNT_ID>:role/ecsTaskRole",
+  "containerDefinitions": [
+    {
+      "name": "backend",
+      "image": "<IMAGE_PLACEHOLDER>",
+      "portMappings": [
+        { "containerPort": 8000, "protocol": "tcp" }
+      ],
+      "essential": true,
+      "environment": [
+        { "name": "UVICORN_WORKERS", "value": "2" },
+        { "name": "ENABLE_AUTH", "value": "true" }
+      ],
+      "secrets": [
+        { "name": "DATABASE_URL", "valueFrom": "arn:aws:ssm:<REGION>:<ACCOUNT_ID>:parameter/mt-mpesa/dev/DATABASE_URL" },
+        { "name": "SECRET_KEY", "valueFrom": "arn:aws:ssm:<REGION>:<ACCOUNT_ID>:parameter/mt-mpesa/dev/SECRET_KEY" },
+        { "name": "PUBLIC_BASE_URL", "valueFrom": "arn:aws:ssm:<REGION>:<ACCOUNT_ID>:parameter/mt-mpesa/dev/PUBLIC_BASE_URL" },
+        { "name": "MPESA_CALLBACK_ALLOWLIST", "valueFrom": "arn:aws:ssm:<REGION>:<ACCOUNT_ID>:parameter/mt-mpesa/dev/MPESA_CALLBACK_ALLOWLIST" },
+        { "name": "DARAJA_CONSUMER_KEY", "valueFrom": "arn:aws:ssm:<REGION>:<ACCOUNT_ID>:parameter/mt-mpesa/dev/DARAJA_CONSUMER_KEY" },
+        { "name": "DARAJA_CONSUMER_SECRET", "valueFrom": "arn:aws:ssm:<REGION>:<ACCOUNT_ID>:parameter/mt-mpesa/dev/DARAJA_CONSUMER_SECRET" },
+        { "name": "DARAJA_PASSKEY", "valueFrom": "arn:aws:ssm:<REGION>:<ACCOUNT_ID>:parameter/mt-mpesa/dev/DARAJA_PASSKEY" }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/mt-mpesa/dev/backend",
+          "awslogs-region": "<REGION>",
+          "awslogs-stream-prefix": "ecs"
+        }
+      },
+      "healthCheck": {
+        "command": ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"],
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 10
+      }
+    }
+  ]
+}

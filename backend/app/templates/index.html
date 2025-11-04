@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block header %}<h2>Tenants</h2>{% endblock %}
+{% block content %}
+<div class="card">
+  <a class="btn primary" href="/admin/tenants/new">+ New Tenant</a>
+</div>
+<br/>
+<table>
+  <thead>
+    <tr><th>ID</th><th>Name</th><th>ShortCode</th><th>Actions</th></tr>
+  </thead>
+  <tbody>
+    {% for t in tenants %}
+    <tr>
+      <td>{{ t.id }}</td>
+      <td>{{ t.name }}</td>
+      <td>{{ t.mpesa_shortcode }}</td>
+      <td>
+        <form class="inline" method="post" action="/admin/tenants/{{ t.id }}/test-connection">
+          <button class="btn" type="submit">Test MikroTik</button>
+        </form>
+        <form class="inline" method="post" action="/admin/tenants/{{ t.id }}/register-mpesa">
+          <button class="btn" type="submit">Register M-Pesa</button>
+        </form>
+        <a class="btn" href="/admin/tenants/{{ t.id }}/packages">Packages</a>
+        <a class="btn" href="/admin/tenants/{{ t.id }}/customers">Customers</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

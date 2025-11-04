@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard - MikroTik M-Pesa SaaS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        header h1 {
+            margin-bottom: 10px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .stat-card h3 {
+            color: #718096;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+        .stat-card .change {
+            font-size: 14px;
+            color: #48bb78;
+        }
+        .stat-card .change.negative {
+            color: #f56565;
+        }
+        .chart-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        .chart-container h2 {
+            margin-bottom: 20px;
+            color: #2d3748;
+        }
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            background: #f7fafc;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #4a5568;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        tr:hover {
+            background: #f7fafc;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-success {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        .badge-warning {
+            background: #feebc8;
+            color: #744210;
+        }
+        .badge-error {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+        .filter-bar {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .filter-bar select, .filter-bar input {
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .btn {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .btn:hover {
+            background: #5a67d8;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+        }
+        .chart-placeholder {
+            height: 300px;
+            background: linear-gradient(135deg, #667eea20 0%, #764ba220 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #718096;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Analytics Dashboard</h1>
+            <p>Real-time insights into your hotspot business</p>
+        </header>
+
+        <div class="filter-bar">
+            <select id="tenantFilter">
+                <option value="">All Tenants</option>
+                <!-- Loaded dynamically -->
+            </select>
+            <select id="timeFilter">
+                <option value="today">Today</option>
+                <option value="week">This Week</option>
+                <option value="month" selected>This Month</option>
+                <option value="all">All Time</option>
+            </select>
+            <button class="btn" onclick="loadDashboard()">Refresh</button>
+            <button class="btn" onclick="exportReport()" style="background: #48bb78;">Export Report</button>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Revenue</h3>
+                <div class="value" id="totalRevenue">KES 0</div>
+                <div class="change">+0% from last period</div>
+            </div>
+            <div class="stat-card">
+                <h3>Active Users</h3>
+                <div class="value" id="activeUsers">0</div>
+                <div class="change">0 new this period</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Transactions</h3>
+                <div class="value" id="totalTransactions">0</div>
+                <div class="change">+0% from last period</div>
+            </div>
+            <div class="stat-card">
+                <h3>Success Rate</h3>
+                <div class="value" id="successRate">0%</div>
+                <div class="change">Payment success rate</div>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <h2>Revenue Over Time</h2>
+            <div class="chart-placeholder">
+                📈 Revenue chart will be rendered here<br>
+                <small>Integrate with Chart.js or similar library</small>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <h2>Package Distribution</h2>
+            <div class="chart-placeholder">
+                🥧 Package popularity chart<br>
+                <small>Shows which packages are most purchased</small>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Transaction ID</th>
+                        <th>Customer</th>
+                        <th>Phone</th>
+                        <th>Amount</th>
+                        <th>Package</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody id="transactionsTable">
+                    <tr>
+                        <td colspan="7" class="loading">Loading transactions...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin;
+        let currentTenantId = null;
+
+        async function apiCall(endpoint) {
+            try {
+                const response = await fetch(`${API_BASE}${endpoint}`);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                return await response.json();
+            } catch (error) {
+                console.error('API Error:', error);
+                return null;
+            }
+        }
+
+        async function loadTenants() {
+            // Load tenants for filter dropdown
+            // This would require a new endpoint: GET /api/tenants
+            const tenants = [
+                {id: 1, name: 'Demo Tenant 1'},
+                {id: 2, name: 'Demo Tenant 2'}
+            ];
+            
+            const select = document.getElementById('tenantFilter');
+            tenants.forEach(tenant => {
+                const option = document.createElement('option');
+                option.value = tenant.id;
+                option.textContent = tenant.name;
+                select.appendChild(option);
+            });
+        }
+
+        async function loadDashboard() {
+            const tenantId = document.getElementById('tenantFilter').value || '1';
+            currentTenantId = tenantId;
+
+            // Load transactions
+            const transactions = await apiCall(`/api/tenants/${tenantId}/transactions`);
+            if (transactions) {
+                displayTransactions(transactions);
+                calculateStats(transactions);
+            }
+
+            // Load customers
+            const customers = await apiCall(`/api/tenants/${tenantId}/customers`);
+            if (customers) {
+                document.getElementById('activeUsers').textContent = customers.length;
+            }
+
+            // Load packages
+            const packages = await apiCall(`/api/tenants/${tenantId}/packages`);
+            // Use packages data for charts
+        }
+
+        function displayTransactions(transactions) {
+            const tbody = document.getElementById('transactionsTable');
+            tbody.innerHTML = '';
+
+            if (transactions.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 40px; color: #a0aec0;">No transactions found</td></tr>';
+                return;
+            }
+
+            transactions.forEach(txn => {
+                const row = document.createElement('tr');
+                
+                let statusBadge = 'badge-success';
+                let statusText = 'Success';
+                if (txn.status === 'customer_not_found' || txn.status === 'package_not_found') {
+                    statusBadge = 'badge-error';
+                    statusText = 'Failed';
+                } else if (txn.mikrotik_update_status && txn.mikrotik_update_status !== 'ok') {
+                    statusBadge = 'badge-warning';
+                    statusText = 'Partial';
+                }
+
+                row.innerHTML = `
+                    <td><code>${txn.trans_id}</code></td>
+                    <td>${txn.customer_id || 'N/A'}</td>
+                    <td>${txn.msisdn}</td>
+                    <td><strong>KES ${txn.amount}</strong></td>
+                    <td>-</td>
+                    <td><span class="badge ${statusBadge}">${statusText}</span></td>
+                    <td>${new Date(txn.created_at).toLocaleString()}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function calculateStats(transactions) {
+            // Calculate total revenue
+            const totalRevenue = transactions.reduce((sum, txn) => {
+                if (txn.status === 'processed') {
+                    return sum + parseFloat(txn.amount);
+                }
+                return sum;
+            }, 0);
+            document.getElementById('totalRevenue').textContent = `KES ${totalRevenue.toLocaleString()}`;
+
+            // Calculate total transactions
+            document.getElementById('totalTransactions').textContent = transactions.length;
+
+            // Calculate success rate
+            const successful = transactions.filter(txn => txn.status === 'processed').length;
+            const successRate = transactions.length > 0 ? (successful / transactions.length * 100).toFixed(1) : 0;
+            document.getElementById('successRate').textContent = `${successRate}%`;
+        }
+
+        function exportReport() {
+            // Export current data as CSV
+            alert('Export feature coming soon! This will download a CSV report of all transactions.');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTenants();
+            loadDashboard();
+        });
+    </script>
+</body>
+</html>

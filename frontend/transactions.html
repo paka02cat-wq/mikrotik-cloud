@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transactions - ISP</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .filters { display:flex; gap:0.75rem; align-items:center; margin-bottom: 1rem; }
+    input, select { padding:0.6rem 0.8rem; border:1px solid #e5e7eb; border-radius:8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+      <h1>Transactions</h1>
+      <div>
+        <a class="btn btn-primary" href="/ui/isp-dashboard.html">← Back to Dashboard</a>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="filters">
+        <input id="usernameFilter" placeholder="Filter by username..." />
+        <select id="statusFilter">
+          <option value="">All Status</option>
+          <option value="pending">pending</option>
+          <option value="processed">processed</option>
+          <option value="failed">failed</option>
+          <option value="tenant_not_found">tenant_not_found</option>
+          <option value="customer_not_found">customer_not_found</option>
+          <option value="package_not_found">package_not_found</option>
+        </select>
+        <button class="btn" onclick="loadTxns()">Refresh</button>
+      </div>
+
+      <table class="table" id="txnTable">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Trans ID</th>
+            <th>Username</th>
+            <th>Amount</th>
+            <th>MSISDN</th>
+            <th>Status</th>
+            <th>Provisioning</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    const API_BASE = '/api';
+    const token = localStorage.getItem('admin_token');
+    if (!token) window.location.href = '/ui/admin-login.html';
+
+    async function apiCall(endpoint, options = {}) {
+      const headers = { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json', ...(options.headers||{}) };
+      const res = await fetch(`${API_BASE}${endpoint}`, { ...options, headers });
+      if (res.status === 401) {
+        localStorage.removeItem('admin_token');
+        window.location.href = '/ui/admin-login.html';
+      }
+      return res;
+    }
+
+    let tenantId = null;
+
+    async function resolveTenantId() {
+      const res = await apiCall('/isp/info');
+      if (!res.ok) return null;
+      const info = await res.json();
+      return info.id;
+    }
+
+    async function loadTxns() {
+      if (!tenantId) tenantId = await resolveTenantId();
+      if (!tenantId) return alert('Failed to resolve tenant');
+
+      const username = document.getElementById('usernameFilter').value.trim();
+      const status = document.getElementById('statusFilter').value;
+      const params = new URLSearchParams();
+      if (username) params.set('username', username);
+      if (status) params.set('status', status);
+      params.set('limit', '100');
+
+      const res = await apiCall(`/tenants/${tenantId}/transactions?${params.toString()}`);
+      const items = res.ok ? await res.json() : [];
+      renderTxns(items);
+    }
+
+    function renderTxns(items) {
+      const tbody = document.querySelector('#txnTable tbody');
+      tbody.innerHTML = items.map(t => `
+        <tr>
+          <td>${new Date(t.created_at).toLocaleString()}</td>
+          <td>${t.trans_id}</td>
+          <td>${t.customer_id || ''}</td>
+          <td>Ksh ${t.amount}</td>
+          <td>${t.msisdn}</td>
+          <td>${t.status}</td>
+          <td>${t.mikrotik_update_status || '—'}</td>
+        </tr>
+      `).join('');
+    }
+
+    loadTxns();
+  </script>
+</body>
+</html>
